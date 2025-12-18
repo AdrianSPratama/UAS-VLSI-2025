@@ -1,0 +1,23 @@
+19-12-2025, 05.03
+    Version 0 tanh created: Fully combinational tanh
+    
+    Using tanh module as tanh derivative:
+        dtanh(x)/dx = 1 - tanh^2(x)
+        input to tanh                   : tanh_in = x
+        output for tanh derivative      : 1 - tanh_out ^ 2
+                                          1 - tanh_out * tanh_out
+
+    Using tanh module as sigmoid:
+        sig(x) = 0.5 * (1 + tanh(x/2))
+        input to tanh                   : tanh_in = x >>> 1
+        output for sigmoid              : (tanh_out + 1) >>> 1 
+                                          0.5 + (tanh_out >>> 1)
+    check sigmoid_ex.v for example
+
+    Using tanh module as sigmoid derivative:
+        dsig(x)/dx = sig(x) * (1 - sig(x))
+                   = (1 - tanh^2(x/2))/4
+        input to tanh                   : tanh_in = x >>> 1
+        output for sigmoid derivative   : (1 - tanh_out ^ 2)/4
+                                          (1 - tanh_out * tanh_out)/4
+                                          0.25 - ((tanh_out * tanh_out) >>> 2)
