@@ -3,7 +3,7 @@ module sigmoid_ex #(
     parameter FRAC_BITS_IN  = 8
     // Output fixed at Q4.8
 )(
-    input   wire    signed  [WIDTH_IN-1:0]    in,
+    input   wire    signed  [WIDTH_IN-1:0]  in,
     output  wire    signed  [11:0]          out
 );
     // Input stage

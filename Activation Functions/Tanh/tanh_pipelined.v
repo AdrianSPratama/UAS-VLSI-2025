@@ -3,10 +3,10 @@ module tanh_pipelined #(
     parameter FRAC_BITS_IN  = 8
     // Output fixed at Q4.8
 )(
-    input  wire                     clk, 
-    input  wire                     rst, // Active Low (!rst)
-    input  wire signed [WIDTH_IN-1:0] in,   
-    output reg  signed [11:0]       out  // Output Registered
+    input  wire                         clk, 
+    input  wire                         rst, // Active Low (!rst)
+    input  wire signed [WIDTH_IN-1:0]   in,   
+    output reg  signed [11:0]           out  // Output Registered
 );
 
     // ==========================================
