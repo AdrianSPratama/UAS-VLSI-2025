@@ -25,3 +25,8 @@
 20-12-2025, 08.06
     Version 0.1 tanh fix: Adjusting input width parameter
     Output fixed at Q4.8
+
+20-12-2025, 10.05
+    Version 1.0 tanh add: Pipelined tanh
+    Output fixed at Q4.8
+    Latency: 4 clock

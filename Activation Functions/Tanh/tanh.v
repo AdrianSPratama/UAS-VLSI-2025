@@ -97,11 +97,8 @@ module tanh #(
     wire [10:0] product;
     assign product = slope * dx;
 
-    wire [7:0] increment;
-    assign increment = {3'b0, product[10:6]}; 
-
     wire [8:0] out_raw; 
-    assign out_raw = {1'b0, offset} + {1'b0, increment};
+    assign out_raw = {1'b0, offset} + {4'b0, product[10:6]};
 
     // Output stage
     reg [11:0] out_abs;
