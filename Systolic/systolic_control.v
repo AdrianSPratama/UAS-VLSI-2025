@@ -18,7 +18,7 @@ module systolic_control (
 // En_counter_0             3
 // En_counter_1             2
 // En_counter_2             1
-// Flag_done                0
+// Flag_done_col1           0
 
 parameter state_size = 4;
 parameter S1 = 4'b0001,
@@ -88,8 +88,8 @@ always @(state) begin
         S3: control_signals <= 10'b0011001000; 
         S4: control_signals <= 10'b0011101100;
         S5: control_signals <= 10'b0011111110; 
-        S6: control_signals <= 10'b0010111110; 
-        S7: control_signals <= 10'b0010011110; 
+        S6: control_signals <= 10'b0010111111;
+        S7: control_signals <= 10'b0010011111; 
         S8: control_signals <= 10'b0010001111; 
         S9: control_signals <= 10'b0010000001; 
         default: control_signals <= 10'b0000000000; // Default case
