@@ -76,6 +76,7 @@ always @(posedge clk) begin
             S9: begin
                 state <= S9; // Stay in S9 until reset
             end
+            default: state <= S1; // Default case
         endcase
     end
 end
