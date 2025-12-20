@@ -47,7 +47,8 @@ module gan_toplevel (
 
     wire [107:0] data_out_real_image;
 
-    wire [23:0] noise_gen_out;
+    wire [107:0] noise_gen_out;
+    assign noise_gen_out[95:0] = 96'b0;
 
     wire [2:0] input_sel;
     wire [107:0] input_to_systolic;
@@ -173,16 +174,18 @@ module gan_toplevel (
     noise_gen noise_generator (
         .clk(clk),
         .rst(Res_noise_gen),
-        .out(noise_gen_out) // 24 bit
+        .out(noise_gen_out[107:96]) // 24 bit
     );
 
+    wire [107:0] input_ke_4_systolic;
+    assign input_ke_4_systolic = {data_out_buffer[35:0], 72'd0}; // output buffer (tiga dari belakang) with zero padding
     mux_5to1 selector_input_systolic (
         .sel(input_sel),
-        .in0({noise_gen_out, 84'd0}), // dari noise gen
+        .in0(noise_gen_out), // dari noise gen
         .in1(data_out_buffer), // dari output buffer
         .in2(data_out_fake_image), // dari memori fake image
         .in3(data_out_real_image), // dari memori real image
-        .in4({data_out_buffer[35:0], 72'd0}), // output buffer (tiga dari belakang) with zero padding 
+        .in4(input_ke_4_systolic), // output buffer (tiga dari belakang) with zero padding 
         .out(input_to_systolic)
     );
 

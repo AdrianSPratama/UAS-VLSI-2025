@@ -1,5 +1,5 @@
 
-module mux3_3to1  #(parameter WIDTH = 27)
+module mux3_3to1  #(parameter WIDTH = 28)
 (
     input  wire [1:0]  sel,
     input  wire [WIDTH-1:0] in0,
