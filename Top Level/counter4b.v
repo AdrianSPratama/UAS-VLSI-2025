@@ -1,4 +1,4 @@
-module counter_4b (
+module counter4b (
     input wire clk,
     input wire rst,
     input wire En_count,

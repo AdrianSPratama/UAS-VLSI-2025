@@ -2,7 +2,7 @@ module weight_mem (
     input wire clk,
     input wire Res_wb_mem,
     input wire Wr_wb_mem,
-    input wire [2:0] Addr_out,
+    input wire [3:0] Addr_out,
     input wire [323:0] data_in0,
     input wire [323:0] data_in1,
     input wire [323:0] data_in2,

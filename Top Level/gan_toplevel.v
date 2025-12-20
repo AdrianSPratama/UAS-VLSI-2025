@@ -17,15 +17,15 @@ module gan_toplevel (
     input wire [35:0] bias4,
     input wire [35:0] bias5,
 
-    output wire [12:0] pixel_out0,
-    output wire [12:0] pixel_out1,
-    output wire [12:0] pixel_out2,
-    output wire [12:0] pixel_out3,
-    output wire [12:0] pixel_out4,
-    output wire [12:0] pixel_out5,
-    output wire [12:0] pixel_out6,
-    output wire [12:0] pixel_out7,
-    output wire [12:0] pixel_out8
+    output wire [11:0] pixel_out0,
+    output wire [11:0] pixel_out1,
+    output wire [11:0] pixel_out2,
+    output wire [11:0] pixel_out3,
+    output wire [11:0] pixel_out4,
+    output wire [11:0] pixel_out5,
+    output wire [11:0] pixel_out6,
+    output wire [11:0] pixel_out7,
+    output wire [11:0] pixel_out8
     
 );
 
@@ -113,7 +113,6 @@ module gan_toplevel (
     // memori weight
     weight_mem weight_memory (
         .clk(clk),
-        .rst(rst),
         .Wr_wb_mem(wr_wb_mem),
         .Res_wb_mem(res_wb_mem),
         .Addr_out(wb_counter_out),
@@ -129,7 +128,6 @@ module gan_toplevel (
     // memori 
     bias_mem bias_memory (
         .clk(clk),
-        .rst(rst),
         .Wr_wb_mem(wr_wb_mem),
         .Res_wb_mem(res_wb_mem),
         .Addr_out(wb_counter_out),
@@ -143,11 +141,11 @@ module gan_toplevel (
     );
 
     // memori output buffer
-    out_buffer_mem output_buffer_uut (
+    out_buffer_mem out_buffer (
     .clk(clk),
     .Wr_out_mem(Wr_out_mem),
     .Res_out_mem(Res_out_mem),
-    .addr(Out_counter_out),
+    .Out_addr(Out_counter_out),
     .data_in(activation_out), // 12 bit
     .data_out(data_out_buffer) // 108 bit
     );
@@ -159,7 +157,8 @@ module gan_toplevel (
             .clk(clk),
             .Wr_image_mem(Wr_image_mem),
             .Res_image_mem(Res_image_mem),
-            .data_out(data_out_fake_image)
+            .data_out(data_out_fake_image),
+            .data_in(data_out_buffer)
             );
 
     // memomri real image
@@ -256,5 +255,14 @@ module gan_toplevel (
         .count(wb_counter_out)  
         );
 
+assign pixel_out0 = data_out_buffer[107:96];
+assign pixel_out1 = data_out_buffer[95:84];
+assign pixel_out2 = data_out_buffer[83:72];
+assign pixel_out3 = data_out_buffer[71:60];
+assign pixel_out4 = data_out_buffer[59:48];
+assign pixel_out5 = data_out_buffer[47:36];
+assign pixel_out6 = data_out_buffer[35:24];
+assign pixel_out7 = data_out_buffer[23:12];
+assign pixel_out8 = data_out_buffer[11:0];
 
 endmodule

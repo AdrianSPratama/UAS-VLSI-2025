@@ -1,4 +1,4 @@
-module bias_mem (
+module out_buffer_mem (
     input wire clk,
     input wire Res_out_mem,
     input wire Wr_out_mem,

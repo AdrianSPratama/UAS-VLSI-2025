@@ -12,7 +12,7 @@ module noise_gen (
 
     assign feedback = lfsr[25] ^ lfsr[5] ^ lfsr[1] ^ lfsr[0];
 
-    always @(posedge clk or posedge rst) begin
+    always @(posedge clk) begin
         if (!rst) begin
             lfsr      <=26'habcde; // SEED
         end else begin
