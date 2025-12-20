@@ -27,9 +27,9 @@ module gan_toplevel (
     output wire [12:0] pixel_out7,
     output wire [12:0] pixel_out8
     
-)
+);
 
-    wire [16:0] control_signals;
+    wire [18:0] control_signals;
 
     wire [323:0] weight_out;
 
@@ -81,12 +81,14 @@ module gan_toplevel (
     wire Res_wb_counter;
     wire [3:0] wb_counter_out;
 
-    gan_control control_unit (
+    control_top control_unit (
         .clk(clk),
-        .rst(rst),
-        .start(start),
+        .Reset(rst),
+        .Start(start),
         .Flag_systolic_done(Flag_systolic_done),
-        .control_signals(control_signals)
+        .control_signals(control_signals),
+        .MUX_counter_out(Mux_counter_out),
+        .Out_counter_out(Out_counter_out)
     );
 
     // assign control signals

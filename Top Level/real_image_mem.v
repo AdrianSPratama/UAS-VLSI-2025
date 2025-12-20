@@ -1,6 +1,6 @@
 module real_image_mem(
     output wire [107:0] data_out
-)
+);
     reg [11:0] real_image_reg [0:8];
 
     initial begin
