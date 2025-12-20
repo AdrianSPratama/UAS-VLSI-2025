@@ -1,25 +1,29 @@
-module tanh (
-    input   wire    signed  [11:0]  in,     // Q4.8 format
-    output  wire    signed  [11:0]  out     // Q4.8 format
+module tanh #(
+    parameter WIDTH_IN      = 12, // Input Q4.8
+    parameter FRAC_BITS_IN  = 8
+    // Output fixed at Q4.8
+)(
+    input  wire signed [WIDTH_IN-1:0] in,   
+    output wire signed [11:0] out   
 );
     // Input stage
     wire sign;
-    wire [11:0] x_abs;
+    wire [WIDTH_IN-1:0] x_abs;
     
-    assign sign = in[11];
-    assign x_abs = sign ? (~in + 1'b1) : in;
+    assign sign = in[WIDTH_IN-1];
+    assign x_abs = sign ? -in : in;
 
     // LUT stage
     wire [5:0] addr;
     wire [3:0] dx;
     wire is_saturated;
 
-    assign is_saturated = |x_abs[11:10];
-    assign addr = x_abs[9:4]; 
-    assign dx   = x_abs[3:0];
+    assign is_saturated = |x_abs[WIDTH_IN-1:FRAC_BITS_IN+2];
+    assign addr = x_abs[FRAC_BITS_IN+1:FRAC_BITS_IN-4]; 
+    assign dx   = x_abs[FRAC_BITS_IN-5:FRAC_BITS_IN-8];
 
     reg [8:0] offset;
-    reg [6:0] slope;
+    reg [7:0] slope;
     always @(*) begin
         case (addr)
             6'd0    : begin offset = 9'd0;   slope = 7'd64; end
@@ -93,8 +97,11 @@ module tanh (
     wire [10:0] product;
     assign product = slope * dx;
 
+    wire [7:0] increment;
+    assign increment = {3'b0, product[10:6]}; 
+
     wire [8:0] out_raw; 
-    assign out_raw = {1'b0, offset} + {4'b0, product[10:6]};
+    assign out_raw = {1'b0, offset} + {1'b0, increment};
 
     // Output stage
     reg [11:0] out_abs;
@@ -103,5 +110,5 @@ module tanh (
         out_abs = (is_saturated) ? 12'd256 : {3'b0, out_raw};
     end    
         
-    assign out = (sign) ? (~out_abs + 1'b1) : out_abs;
+    assign out = (sign) ? -out_abs : out_abs;
 endmodule

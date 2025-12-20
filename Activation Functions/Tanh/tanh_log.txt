@@ -1,5 +1,5 @@
 19-12-2025, 05.03
-    Version 0 tanh created: Fully combinational tanh
+    Version 0.0 tanh created: Fully combinational tanh
     
     Using tanh module as tanh derivative:
         dtanh(x)/dx = 1 - tanh^2(x)
@@ -21,3 +21,7 @@
         output for sigmoid derivative   : (1 - tanh_out ^ 2)/4
                                           (1 - tanh_out * tanh_out)/4
                                           0.25 - ((tanh_out * tanh_out) >>> 2)
+
+20-12-2025, 08.06
+    Version 0.1 tanh fix: Adjusting input width parameter
+    Output fixed at Q4.8
