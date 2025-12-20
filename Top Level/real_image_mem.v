@@ -19,6 +19,8 @@ module real_image_mem(
 
     end
 
-    assign data_out = real_image_reg;   
+    assign data_out = {real_image_reg[0], real_image_reg[1], real_image_reg[2],
+                       real_image_reg[3], real_image_reg[4], real_image_reg[5],
+                       real_image_reg[6], real_image_reg[7], real_image_reg[8]};   
 
 endmodule
