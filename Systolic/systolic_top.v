@@ -1,8 +1,3 @@
-`include "mac.v"
-`include "systolic_control.v"
-`include "counter_3b.v"
-`include "input_mem.v"
-
 module systolic_top (
     input wire clk,
     input wire rst,
@@ -14,7 +9,8 @@ module systolic_top (
     input wire [35:0] bias_b,
     output wire [27:0] mac_out_col0,
     output wire [27:0] mac_out_col1,
-    output wire [27:0] mac_out_col2
+    output wire [27:0] mac_out_col2,
+    output wire done
 );
 
 // Bagian control unit
@@ -37,6 +33,9 @@ wire En_counter_0 = control_signals[3];
 wire En_counter_1 = control_signals[2];
 wire En_counter_2 = control_signals[1];
 wire Flag_done = control_signals[0];
+
+// Assign done signal
+assign done = Flag_done;
 
 // Bagian counter
 wire [2:0] count_0;

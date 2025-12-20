@@ -4,7 +4,7 @@ module input_mem (
     input wire rst,
     input wire [1:0] Addr_in,
     input wire [35:0] data_in,
-    output reg [11:0] data_out
+    output wire [11:0] data_out
 );
 
 reg [11:0] mem [0:2];
@@ -28,5 +28,7 @@ always @(posedge clk) begin
         end
     end
 end
+
+assign data_out = mem[Addr_in];
 
 endmodule
