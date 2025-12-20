@@ -3,27 +3,56 @@
 module tb_sigmoid;
 
     // ==========================================
-    // 1. Signal Declaration
+    // 1. Parameter Configuration
     // ==========================================
-    reg signed [11:0] in;
-    wire signed [11:0] out;
+    // Silakan ubah ini sesuai kebutuhan (misal 12/8 atau 28/16)
+    parameter WIDTH_IN      = 28; 
+    parameter FRAC_BITS_IN  = 16; 
+    
+    // Output Sigmoid fix di 12-bit (Q4.8) sesuai modul sigmoid_ex
+    parameter WIDTH_OUT     = 12; 
+
+    // ==========================================
+    // 2. Signal Declaration
+    // ==========================================
+    reg signed [WIDTH_IN-1:0] in;
+    wire signed [WIDTH_OUT-1:0] out;
 
     integer f;
-    integer i;
+    
+    // Iterator loop: HARUS 1 bit lebih lebar dari WIDTH_IN
+    reg signed [WIDTH_IN:0] i; 
 
     // ==========================================
-    // 2. Instantiate UUT (Sigmoid Wrapper)
+    // 3. Batas Loop (-8.0 s.d +8.0)
     // ==========================================
-    sigmoid_ex uut (
+    // Sigmoid saturasi lebih lambat dari Tanh (karena input dibagi 2).
+    // Range -8 s.d 8 sudah cukup untuk melihat transisi dari 0 ke 1.
+    // 8.0 = (8 << FRAC_BITS_IN)
+    
+    localparam signed [WIDTH_IN:0] RANGE_LIMIT = (8 <<< FRAC_BITS_IN);
+    
+    localparam signed [WIDTH_IN:0] MIN_VAL = -RANGE_LIMIT;
+    localparam signed [WIDTH_IN:0] MAX_VAL =  RANGE_LIMIT;
+
+    // Step scan 1 (High Precision)
+    localparam signed [WIDTH_IN:0] LOOP_STEP = 1;
+
+    // ==========================================
+    // 4. Instantiate UUT
+    // ==========================================
+    sigmoid_ex #(
+        .WIDTH_IN(WIDTH_IN),
+        .FRAC_BITS_IN(FRAC_BITS_IN)
+    ) uut (
         .in(in), 
         .out(out)
     );
 
     // ==========================================
-    // 3. Test Stimulus & Hex CSV Writing
+    // 5. Stimulus & Hex CSV Writing
     // ==========================================
     initial begin
-        // Buka file CSV
         f = $fopen("sigmoid_output.csv", "w");
         
         if (f == 0) begin
@@ -34,16 +63,20 @@ module tb_sigmoid;
         // Header CSV
         $fwrite(f, "input_hex,output_hex\n");
 
-        $display("Mulai simulasi exhaustive scan Sigmoid (Hex Mode)...");
+        $display("------------------------------------------------");
+        $display("Mulai simulasi Sigmoid Parameter:");
+        $display("  Width In  = %0d", WIDTH_IN);
+        $display("  Frac In   = %0d", FRAC_BITS_IN);
+        $display("  Range     = -8.0 s.d +8.0 (Raw: %0d s.d %0d)", MIN_VAL, MAX_VAL);
+        $display("------------------------------------------------");
 
-        // Loop range -2048 s.d 2047
-        for (i = -2048; i <= 2047; i = i + 1) begin
+        // Loop Scan Input
+        for (i = MIN_VAL; i <= MAX_VAL; i = i + LOOP_STEP) begin
             
-            in = i; // Input 12-bit
-            #10;    // Tunggu propagasi
+            in = i[WIDTH_IN-1:0]; // Cast iterator ke input width
+            #10;                  // Tunggu propagasi
             
-            // Tulis dalam format Hexadecimal (%h)
-            // Ini akan mencetak nilai 12-bit raw (termasuk two's complement)
+            // Tulis Hex
             $fwrite(f, "%h,%h\n", in, out);
         end
 
