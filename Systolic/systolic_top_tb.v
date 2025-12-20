@@ -3,18 +3,28 @@
 module systolic_top_tb;
 
     // ==========================================
-    // 1. Signal Declarations
+    // 1. Configuration & Constants
+    // ==========================================
+    // 12-bit Signed Constants
+    localparam signed [11:0] MAX_POS = 12'h7FF; // +2047
+    localparam signed [11:0] MAX_NEG = 12'h800; // -2048
+    localparam signed [11:0] ZERO    = 12'h000;
+    localparam signed [11:0] ONE     = 12'h001;
+    localparam signed [11:0] NEG_ONE = 12'hFFF; // -1
+
+    // ==========================================
+    // 2. Signals
     // ==========================================
     reg clk;
     reg rst;
     reg start;
-    
-    // Inputs are packed 36-bit values (3 x 12-bit)
-    reg [35:0] input_x;
-    reg [35:0] weight_w_col0;
-    reg [35:0] weight_w_col1;
-    reg [35:0] weight_w_col2;
-    reg [35:0] bias_b;
+
+    // Packed inputs (9 elements * 12 bits = 108 bits)
+    reg [107:0] input_x;
+    reg [107:0] weight_w_col0;
+    reg [107:0] weight_w_col1;
+    reg [107:0] weight_w_col2;
+    reg [35:0]  bias_b;
 
     // Outputs
     wire signed [27:0] mac_out_col0;
@@ -22,8 +32,17 @@ module systolic_top_tb;
     wire signed [27:0] mac_out_col2;
     wire done;
 
+    // Arrays to help us pack data easily in the testbench
+    reg signed [11:0] x_arr [0:8];
+    reg signed [11:0] w0_arr [0:8];
+    reg signed [11:0] w1_arr [0:8];
+    reg signed [11:0] w2_arr [0:8];
+    reg signed [11:0] b_arr [0:2];
+
+    integer i;
+
     // ==========================================
-    // 2. Instantiate the Top Module
+    // 3. DUT Instantiation
     // ==========================================
     systolic_top uut (
         .clk(clk),
@@ -41,86 +60,137 @@ module systolic_top_tb;
     );
 
     // ==========================================
-    // 3. Clock Generation (10ns period)
+    // 4. Clock Generation
     // ==========================================
-    always #5 clk = ~clk;
+    always #5 clk = ~clk; // 10ns period
 
     // ==========================================
-    // 4. Test Vectors and Logic
+    // 5. Helper Tasks
+    // ==========================================
+    
+    // Task to pack arrays into the long input wires
+    task pack_inputs;
+        integer j;
+        begin
+            for (j = 0; j < 9; j = j + 1) begin
+                // Pack MSB (index 0) to LSB (index 8)
+                input_x[ (107 - j*12) -: 12 ]       = x_arr[j];
+                weight_w_col0[ (107 - j*12) -: 12 ] = w0_arr[j];
+                weight_w_col1[ (107 - j*12) -: 12 ] = w1_arr[j];
+                weight_w_col2[ (107 - j*12) -: 12 ] = w2_arr[j];
+            end
+            // Pack Biases
+            bias_b[35:24] = b_arr[0];
+            bias_b[23:12] = b_arr[1];
+            bias_b[11:0]  = b_arr[2];
+        end
+    endtask
+
+    // Task to verify results
+    task check_results;
+        input [50*8:0] test_name; // String for display
+        input signed [27:0] exp0;
+        input signed [27:0] exp1;
+        input signed [27:0] exp2;
+        begin
+            $display("Test Case: %0s", test_name);
+            if (mac_out_col0 !== exp0) $display("  [FAIL] Col0: Expected %d, Got %d", exp0, mac_out_col0);
+            else                       $display("  [PASS] Col0: %d", mac_out_col0);
+
+            if (mac_out_col1 !== exp1) $display("  [FAIL] Col1: Expected %d, Got %d", exp1, mac_out_col1);
+            else                       $display("  [PASS] Col1: %d", mac_out_col1);
+
+            if (mac_out_col2 !== exp2) $display("  [FAIL] Col2: Expected %d, Got %d", exp2, mac_out_col2);
+            else                       $display("  [PASS] Col2: %d", mac_out_col2);
+            
+            $display("--------------------------------------------------");
+        end
+    endtask
+
+    // ==========================================
+    // 6. Main Test Procedure
     // ==========================================
     initial begin
-        // Initialize Inputs
-        clk = 0;
-        rst = 0; // Active low reset based on your code (if !rst)
-        start = 0;
-        input_x = 0;
-        weight_w_col0 = 0;
-        weight_w_col1 = 0;
-        weight_w_col2 = 0;
-        bias_b = 0;
-
-        // --- RESET SEQUENCE ---
-        $display("Applying Reset...");
-        #10 rst = 0; 
-        #10 rst = 1; // Release reset (System goes to S1 then S2)
-        #10;
-
-        // --- LOAD DATA ---
-        // Your design loads data into memory when En_write is high (State S2).
-        // S2 is the default wait state after reset, so we can apply inputs now.
+        // Init
+        clk = 0; rst = 0; start = 0;
         
-        $display("Loading Data...");
+        // --- CASE 1: Max Positive Stress Test ---
+        // X = +2047, W = +2047. Result should be huge positive number.
+        // Calculation: 9 * (2047 * 2047) + 2047
+        // 2047^2 = 4,190,209. * 9 = 37,711,881. + 2047 = 37,713,928.
+        $display("\n=== STARTING EDGE CASE TESTS ===\n");
+        
+        // Reset
+        rst = 0; #10 rst = 1; #10;
 
-        // Input Vector X = [2, 3, -4]
-        // Packed as: {Element 0 (MSB), Element 1, Element 2 (LSB)} to match counter 0->1->2
-        // 2  = 002 (hex)
-        // 3  = 003 (hex)
-        // -4 = FFC (hex) -> 12-bit 2's complement
-        input_x = {12'h002, 12'h003, 12'hFFC}; 
+        // Setup Data
+        for(i=0; i<9; i=i+1) begin
+            x_arr[i] = MAX_POS;
+            w0_arr[i] = MAX_POS;  // All Max
+            w1_arr[i] = ONE;      // Simple Sum: 9 * 2047 = 18423
+            w2_arr[i] = ZERO;     // Zero Check
+        end
+        b_arr[0] = MAX_POS;
+        b_arr[1] = 0;
+        b_arr[2] = -100;
 
-        // Weight Column 0 = [10, 5, 2]
-        weight_w_col0 = {12'h00A, 12'h005, 12'h002};
+        pack_inputs();
+        #10 start = 1; #10 start = 0;
+        wait(done); #20;
+        
+        check_results("MAX POSITIVE", 37713928, 18423, -100);
 
-        // Weight Column 1 = [-2, -3, 5] (Mixed signs)
-        // -2 = FFE, -3 = FFD, 5 = 005
-        weight_w_col1 = {12'hFFE, 12'hFFD, 12'h005};
+        // --- CASE 2: Max Negative Stress Test ---
+        // X = -2048, W = -2048. Result should be huge POSITIVE number (neg * neg).
+        // Calculation: 9 * (-2048 * -2048) + (-2048)
+        // 2048^2 = 4,194,304. * 9 = 37,748,736. - 2048 = 37,746,688.
+        
+        rst = 0; #10 rst = 1; #10; // Reset system
 
-        // Weight Column 2 = [1, 1, 1] (Simple unity)
-        weight_w_col2 = {12'h001, 12'h001, 12'h001};
+        for(i=0; i<9; i=i+1) begin
+            x_arr[i] = MAX_NEG;
+            w0_arr[i] = MAX_NEG;
+            w1_arr[i] = ONE;   // 9 * (-2048) * 1 = -18432
+            w2_arr[i] = MAX_POS; // -2048 * 2047 * 9 = -37,730,112
+        end
+        b_arr[0] = MAX_NEG;
+        b_arr[1] = 0;
+        b_arr[2] = 0;
 
-        // Biases = [1, -5, 100]
-        // Bias Col 0 = 1 (001)
-        // Bias Col 1 = -5 (FFB)
-        // Bias Col 2 = 100 (064)
-        bias_b = {12'h001, 12'hFFB, 12'h064};
+        pack_inputs();
+        #10 start = 1; #10 start = 0;
+        wait(done); #20;
 
-        #20; 
+        // Corrected the expected value for Col2
+check_results("MAX NEGATIVE", 37746688, -18432, -37730304);
 
-        // --- START COMPUTATION ---
-        $display("Starting Computation...");
-        start = 1; // Trigger state machine to go S2 -> S3
-        #10;
-        start = 0;
+        // --- CASE 3: Cancellation (Checkerboard) ---
+        // X = [10, 10, ...], W = [1, -1, 1, -1 ...]
+        // Sum should cancel out partially.
+        // Terms: 10 + (-10) + 10 + (-10) + 10 + (-10) + 10 + (-10) + 10 = 10.
+        
+        rst = 0; #10 rst = 1; #10;
 
-        // --- WAIT FOR RESULTS ---
-        // The process takes several cycles (states S3 to S9)
-        wait (uut.control_unit.state == 4'b1001); // Wait for S9 (Done state)
-        #20;
+        for(i=0; i<9; i=i+1) begin
+            x_arr[i] = 12'd10;
+            // Alternating signs
+            if (i % 2 == 0) w0_arr[i] = 12'd1;  // Positive indices 0,2,4,6,8 (5 terms)
+            else            w0_arr[i] = -12'd1; // Negative indices 1,3,5,7 (4 terms)
+            
+            w1_arr[i] = 0;
+            w2_arr[i] = 0;
+        end
+        b_arr[0] = 0;
+        b_arr[1] = 0;
+        b_arr[2] = 0;
 
-        // --- DISPLAY RESULTS ---
-        $display("--------------------------------------------------");
-        $display("COMPUTATION FINISHED");
-        $display("--------------------------------------------------");
-        $display("Column 0 Output (Expected: 28): %d", mac_out_col0);
-        $display("Column 1 Output (Expected: -38): %d", mac_out_col1);
-        $display("Column 2 Output (Expected: 101): %d", mac_out_col2);
-        $display("--------------------------------------------------");
+        pack_inputs();
+        #10 start = 1; #10 start = 0;
+        wait(done); #20;
 
-        if (mac_out_col0 == 28 && mac_out_col1 == -38 && mac_out_col2 == 101)
-            $display(">> TEST PASSED <<");
-        else
-            $display(">> TEST FAILED <<");
+        check_results("CANCELLATION", 10, 0, 0);
 
+        $display("=== ALL TESTS COMPLETE ===");
         $stop;
     end
 

@@ -2,10 +2,10 @@ module systolic_top (
     input wire clk,
     input wire rst,
     input wire start,
-    input wire [35:0] input_x,
-    input wire [35:0] weight_w_col0,
-    input wire [35:0] weight_w_col1,
-    input wire [35:0] weight_w_col2,
+    input wire [107:0] input_x,
+    input wire [107:0] weight_w_col0,
+    input wire [107:0] weight_w_col1,
+    input wire [107:0] weight_w_col2,
     input wire [35:0] bias_b,
     output wire [27:0] mac_out_col0,
     output wire [27:0] mac_out_col1,
@@ -19,7 +19,8 @@ systolic_control control_unit (
     .clk(clk),
     .rst(rst),
     .start(start),
-    .control_signals(control_signals)
+    .control_signals(control_signals),
+    .count_0(count_0)
 );
 
 // Memecah sinyal kontrol
@@ -38,24 +39,24 @@ wire Flag_done = control_signals[0];
 assign done = Flag_done;
 
 // Bagian counter
-wire [2:0] count_0;
-counter_3b counter_0 (
+wire [3:0] count_0;
+counter_4b counter_0 (
     .clk(clk),
     .rst(Res_reg_all),
     .En_count(En_counter_0),
     .count(count_0)
 );
 
-wire [2:0] count_1;
-counter_3b counter_1 (
+wire [3:0] count_1;
+counter_4b counter_1 (
     .clk(clk),
     .rst(Res_reg_all),
     .En_count(En_counter_1),
     .count(count_1)
 );
 
-wire [2:0] count_2;
-counter_3b counter_2 (
+wire [3:0] count_2;
+counter_4b counter_2 (
     .clk(clk),
     .rst(Res_reg_all),
     .En_count(En_counter_2),
@@ -68,7 +69,7 @@ input_mem input_memory_x (
     .clk(clk),
     .En_write(En_write),
     .rst(Res_reg_all),
-    .Addr_in(count_0[1:0]),
+    .Addr_in(count_0[3:0]),
     .data_in(input_x),
     .data_out(x0)
 );
@@ -79,7 +80,7 @@ input_mem weight_memory_w_col0 (
     .clk(clk),
     .En_write(En_write),
     .rst(Res_reg_all),
-    .Addr_in(count_0[1:0]),
+    .Addr_in(count_0[3:0]),
     .data_in(weight_w_col0),
     .data_out(w0)
 );
@@ -89,7 +90,7 @@ input_mem weight_memory_w_col1 (
     .clk(clk),
     .En_write(En_write),
     .rst(Res_reg_all),
-    .Addr_in(count_1[1:0]),
+    .Addr_in(count_1[3:0]),
     .data_in(weight_w_col1),
     .data_out(w1)
 );
@@ -99,7 +100,7 @@ input_mem weight_memory_w_col2 (
     .clk(clk),
     .En_write(En_write),
     .rst(Res_reg_all),
-    .Addr_in(count_2[1:0]),
+    .Addr_in(count_2[3:0]),
     .data_in(weight_w_col2),
     .data_out(w2)
 );

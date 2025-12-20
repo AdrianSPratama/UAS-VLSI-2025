@@ -1,17 +1,17 @@
-module counter_3b (
+module counter_4b (
     input wire clk,
     input wire rst,
     input wire En_count,
-    output reg [2:0] count
+    output reg [3:0] count
 );
 
 always @(posedge clk) begin
     if (!rst) begin
-        count <= 3'b000;
+        count <= 4'b0000;
     end
     else begin
         if (En_count) begin
-            count <= count + 3'b001;
+            count <= count + 4'b0001;
         end
         else begin
             count <= count;

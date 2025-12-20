@@ -2,6 +2,7 @@ module systolic_control (
     input wire clk,
     input wire rst,
     input wire start,
+    input wire [3:0] count_0,
     output reg [9:0] control_signals
 );
 
@@ -56,7 +57,12 @@ always @(posedge clk) begin
                 state <= S5;
             end
             S5: begin
-                state <= S6;
+                if(count_0 == 4'd8) begin
+                    state <= S6;
+                end
+                else begin
+                    state <= S5;
+                end
             end
             S6: begin
                 state <= S7;
