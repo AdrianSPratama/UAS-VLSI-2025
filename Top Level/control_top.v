@@ -110,7 +110,7 @@ always @(posedge clk) begin
                 end
             end
             S10: begin
-                if (Out_counter_out == 4'd8) begin
+                if (Out_counter_out == 4'd15) begin
                     state <= S11;
                 end
                 else begin
@@ -130,10 +130,10 @@ always @(state) begin
     case (state)
         S1: control_signals <= 19'b0000000001010100000;
         S2: control_signals <= 19'b1000010101111110101; 
-        S3: control_signals <= 19'b1001110101111010101; 
-        S4: control_signals <= 19'b1001011101111011101;
-        S5: control_signals <= 19'b1001010101111010001; 
-        S6: control_signals <= 19'b1001011101111011101; 
+        S3: control_signals <= 19'b1000110101111010101; 
+        S4: control_signals <= 19'b1000011101111011101;
+        S5: control_signals <= 19'b1000010101111010001; 
+        S6: control_signals <= 19'b1000011101111011101; 
         S7: control_signals <= 19'b1100000000111010011; 
         S8: control_signals <= 19'b1100110101111010101; 
         S9: control_signals <= 19'b1100011101111011101; 

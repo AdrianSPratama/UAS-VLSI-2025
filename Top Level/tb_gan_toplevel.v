@@ -1,5 +1,7 @@
 `timescale 1ns / 1ps
 
+`include "gan_toplevel.v"
+
 module tb_gan_toplevel;
 
     // Inputs
@@ -104,6 +106,11 @@ module tb_gan_toplevel;
     end
 
     initial begin
+        // vcd
+        $display("=== Mulai Simulasi GAN Top Level ===");
+        $dumpfile("gan_toplevel_wave.vcd"); // Untuk melihat waveform
+        $dumpvars(0, tb_gan_toplevel);
+        
         // Initialize Inputs
         rst = 0; // RESET ACTIVE (Active Low)
         start = 0;
@@ -122,7 +129,7 @@ module tb_gan_toplevel;
 
         // Slot 1: Generator Layer 3 (Batch 1: Neurons 0-2)
         weight1 = {
-            pack_col_3(12'hFF4, 12'hFFA, 12'd13), 
+            pack_col_3(12'hFF4, 12'hFFA, 12'd13),  
             pack_col_3(12'd44, 12'd12, 12'd18),   
             pack_col_3(12'd89, 12'd37, 12'd19)    
         };

@@ -1,3 +1,9 @@
+`include "systolic_control.v"
+`include "input_mem.v"
+`include "counter_4b.v"
+`include "mac.v"
+
+
 module systolic_top (
     input wire clk,
     input wire rst,

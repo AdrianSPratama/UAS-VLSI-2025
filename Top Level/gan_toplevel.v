@@ -1,3 +1,16 @@
+// `include "systolic_top.v"
+// `include "control_top.v"
+// `include "weight_mem.v"
+// `include "bias_mem.v"
+// `include "out_buffer_mem.v"
+// `include "fake_image_mem.v"
+// `include "real_image_mem.v"
+// `include "mux_5to1.v"
+// `include "noise_gen.v"
+// `include "mux_3to1.v"
+// `include "activation.v"
+// `include "tanh.v"
+
 module gan_toplevel (
     input wire clk,
     input wire rst,
@@ -33,7 +46,7 @@ module gan_toplevel (
 
     wire [323:0] weight_out;
 
-    wire [323:0] bias_out;
+    wire [35:0] bias_out;
 
     wire [107:0] data_out_buffer;
     wire Wr_out_mem;
@@ -48,7 +61,9 @@ module gan_toplevel (
     wire [107:0] data_out_real_image;
 
     wire [107:0] noise_gen_out;
-    assign noise_gen_out[95:0] = 96'b0;
+    wire[23:0] noise_out;
+
+    assign noise_gen_out[83:0] = 84'b0;
 
     wire [2:0] input_sel;
     wire [107:0] input_to_systolic;
@@ -81,6 +96,8 @@ module gan_toplevel (
     wire En_wb_counter;
     wire Res_wb_counter;
     wire [3:0] wb_counter_out;
+
+    reg [107:0] reg_input_systolic;
 
     control_top control_unit (
         .clk(clk),
@@ -174,7 +191,7 @@ module gan_toplevel (
     noise_gen noise_generator (
         .clk(clk),
         .rst(Res_noise_gen),
-        .out(noise_gen_out[107:96]) // 24 bit
+        .out(noise_out) // 24 bit
     );
 
     wire [107:0] input_ke_4_systolic;
@@ -197,7 +214,7 @@ module gan_toplevel (
     .clk(clk),
     .rst(Reset_systolic),
     .start(Start_systolic),
-    .input_x(input_to_systolic),
+    .input_x(reg_input_systolic),
     .weight_w_col0(weight_out[323:216]),
     .weight_w_col1(weight_out[215:108]),
     .weight_w_col2(weight_out[107:0]),
@@ -267,5 +284,12 @@ assign pixel_out5 = data_out_buffer[47:36];
 assign pixel_out6 = data_out_buffer[35:24];
 assign pixel_out7 = data_out_buffer[23:12];
 assign pixel_out8 = data_out_buffer[11:0];
+
+
+always @(posedge input_sel or posedge Start_systolic) begin
+    reg_input_systolic <= input_to_systolic;
+end
+
+assign noise_gen_out[107:84] = noise_out;
 
 endmodule
